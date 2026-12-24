@@ -33,44 +33,58 @@ body {
     align-items: center;
     min-height: 100vh;
     color: var(--text);
-    background: linear-gradient(-45deg, var(--bg-1), var(--bg-2), var(--bg-3), var(--bg-1));
-    background-size: 400% 400%;
-    animation: gradientBG 15s ease infinite;
+    background: var(--bg-1);
     position: relative;
     overflow-x: hidden;
+}
+
+/* Moving gradient: its own layer that slides, so the browser doesn't redraw the page every frame */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 400vw;
+    height: 100vh;
+    z-index: -2;
+    pointer-events: none;
+    background: linear-gradient(-45deg, var(--bg-1), var(--bg-2), var(--bg-3), var(--bg-1));
+    will-change: transform;
+    animation: gradientBG 15s ease infinite;
 }
 
 /* Rocket League 20XX Grid Animation */
 .bg-grid {
     position: fixed;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
+    top: 50%;
+    left: 50%;
+    width: 150vmax;
+    height: 150vmax;
+    margin: -75vmax 0 0 -75vmax;
     background-image: 
         linear-gradient(var(--grid-color) 2px, transparent 2px),
         linear-gradient(90deg, var(--grid-color) 2px, transparent 2px);
     background-size: 60px 60px;
     z-index: -1;
     transform: rotate(25deg); 
+    will-change: transform;
     animation: gridScroll 3s linear infinite;
     pointer-events: none;
 }
 
 @keyframes gradientBG {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% { transform: translateX(0); }
+    50% { transform: translateX(-300vw); }
+    100% { transform: translateX(0); }
 }
 
 @keyframes gridScroll {
-    0% { background-position: 0px 0px; }
-    100% { background-position: 60px 60px; }
+    0% { transform: rotate(25deg) translate(0, 0); }
+    100% { transform: rotate(25deg) translate(60px, 60px); }
 }
 
-body.motion-off {
-    animation: none !important;
-    background-position: 0% 50% !important;
+body.motion-off::before {
+    animation: none;
 }
 body.motion-off .bg-grid {
     display: none; 
@@ -86,9 +100,7 @@ body.motion-off .bg-grid {
 /* Navbar */
 .navbar {
     width: 100%;
-    background: rgba(15, 12, 41, 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(15, 12, 41, 0.92);
     padding: 15px 30px;
     display: flex;
     justify-content: space-between;
@@ -178,17 +190,14 @@ button {
 
 .form-card, .review-card {
     background: var(--card-bg);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
     padding: 25px;
     border-radius: 16px;
     margin-bottom: 25px;
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: box-shadow 0.3s;
 }
 .review-card:hover {
-    transform: translateY(-4px);
     box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.15);
 }
