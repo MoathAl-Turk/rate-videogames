@@ -19,6 +19,16 @@ const provider = new GoogleAuthProvider();
 // 🔴 YOUR ADMIN EMAIL 🔴
 const ADMIN_EMAIL = "moathalturk88@gmail.com";
 
+// Makes user text safe to put inside innerHTML (stops reviews/comments from running code)
+function escapeHtml(text) {
+    return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
+
 // DOM Elements
 const loginBtnNav = document.getElementById('login-btn-nav');
 const navSettingsBtn = document.getElementById('nav-settings-btn');
@@ -246,10 +256,10 @@ onSnapshot(q, (snapshot) => {
         const card = document.createElement('div');
         card.className = 'review-card glass-card';
         card.innerHTML = `
-            <h3>${data.name}</h3>
-            <div class="reviewer-name">Reviewed by: ${data.reviewerName}</div>
-            <div class="rating">⭐ ${data.rating} / 5</div>
-            <p>${data.review}</p>
+            <h3>${escapeHtml(data.name)}</h3>
+            <div class="reviewer-name">Reviewed by: ${escapeHtml(data.reviewerName)}</div>
+            <div class="rating">⭐ ${escapeHtml(data.rating)} / 5</div>
+            <p>${escapeHtml(data.review)}</p>
         `;
 
         if (currentUser && (currentUser.uid === data.reviewerId || currentUser.email === ADMIN_EMAIL)) {
@@ -272,7 +282,7 @@ onSnapshot(q, (snapshot) => {
         if (currentUser) {
             commentFormHTML = `
                 <form class="comment-form" data-review-id="${id}">
-                    <input type="text" placeholder="Write a comment..." required>
+                    <input type="text" placeholder="Write a comment..." maxlength="500" required>
                     <button type="submit" class="glow-btn">Post</button>
                 </form>
             `;
@@ -307,7 +317,7 @@ onSnapshot(q, (snapshot) => {
                 }
                 listElement.innerHTML += `
                     <div class="comment" style="display: flex; justify-content: space-between; align-items: center;">
-                        <div><span class="comment-author">${cData.author}:</span> ${cData.text}</div>
+                        <div><span class="comment-author">${escapeHtml(cData.author)}:</span> ${escapeHtml(cData.text)}</div>
                         ${deleteHTML}
                     </div>
                 `;
@@ -338,10 +348,10 @@ function startAdminListener() {
             card.className = 'review-card';
             card.style.border = '1px solid #ffd700';
             card.innerHTML = `
-                <h3 style="color: #ffd700;">${data.name}</h3>
-                <div class="reviewer-name">Submitted by: ${data.reviewerName}</div>
-                <div class="rating">⭐ ${data.rating} / 5</div>
-                <p>${data.review}</p>
+                <h3 style="color: #ffd700;">${escapeHtml(data.name)}</h3>
+                <div class="reviewer-name">Submitted by: ${escapeHtml(data.reviewerName)}</div>
+                <div class="rating">⭐ ${escapeHtml(data.rating)} / 5</div>
+                <p>${escapeHtml(data.review)}</p>
                 
                 <div class="admin-actions">
                     <button class="approve-btn" id="approve-${id}">Approve</button>
